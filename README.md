@@ -40,3 +40,39 @@ One reason for separating these tables was to maintain data consistency and redu
 A trade-off with this approach is that retrieving game information requires more complex SQL queries using JOIN statements. However, I believe the improved referential integrity and potential for future expansion outweigh the additional complexity. For example, additional league information could be introduced without duplicating it across every game.
 
 The backend now performs CRUD operations through parameterized SQL queries using the rows() and run() functions. This provides persistent storage while maintaining the existing separation between the Express routes and service functions.
+
+## Security
+
+### A01:2021 – Broken Access Control
+The POST, PUT, and DELETE endpoints require JWT authentication. Newly created game records are associated with the authenticated user's ID. Ownership checks prevent users from modifying or deleting records that they do not own, returning a 403 Forbidden response.
+
+### A02:2021 – Cryptographic Failures
+Passwords are hashed using bcrypt with a cost factor of 12 before being stored in SQLite. Plaintext passwords are not stored in the database or returned in API responses. During login, bcrypt compares the supplied password against the stored hash.
+
+### A03:2021 – Injection
+Database operations use parameterized SQL queries through the rows() and run() functions. Request values are passed separately using question mark placeholders instead of being concatenated into SQL statements. This prevents user-supplied values from being interpreted as executable SQL.
+
+### A05:2021 – Security Misconfiguration
+Unexpected server errors return generic messages rather than exposing internal stack traces. Detailed errors are logged on the server for debugging. Express's X-Powered-By header is also disabled to reduce unnecessary disclosure of framework information.
+
+## JWT Authentication Strategy
+
+Users register through POST /auth/register and authenticate through POST /auth/login. Successful login returns a signed JWT using the HS256 algorithm with a one-hour expiration period.
+
+Protected endpoints require the token through the Authorization: Bearer header. Missing, invalid, or expired tokens return 401 Unauthorized. Authenticated users attempting to modify records they do not own receive 403 Forbidden.
+
+Refresh tokens are not implemented. Users must log in again when their token expires. The JWT signing secret is stored in an environment variable and excluded from version control.
+
+## Current Limitations
+
+Authentication is implemented at the API level and tested using HTTP requests. The React frontend does not yet implement a login interface or automatically attach authentication tokens. Original sample game records are public and unowned.
+
+## Updated Backend Setup
+
+1. Navigate to the server folder.
+2. Run npm install.
+3. Create a local .env file containing JWT_SECRET with a securely generated random value.
+4. Run npm run db:reset to initialize SQLite.
+5. Run npm start.
+
+The database reset command deletes existing records and recreates the sample data.

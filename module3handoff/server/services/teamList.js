@@ -4,6 +4,8 @@ import { rows, run } from "../db.js";
 
 const LEAGUES = ["NFL", "NBA", "NHL"];
 
+// OWASP: A03 Injection - SQL statements use
+// placeholders to bind request values separately.
 const GAME_QUERY = `
     SELECT Game.id, Game.team1, Game.team2,
            Game.isOpen, League.name AS category
@@ -41,12 +43,24 @@ export function validate(body) {
     return problems;
 }
 
-export async function create({ team1, team2, category }) {
+export async function getOwner(id) {
     const [game] = await rows(
-        `INSERT INTO Game (team1, team2, league_id)
-         VALUES (?, ?, (SELECT id FROM League WHERE name = ?))
+        "SELECT user_id FROM Game WHERE id = ?", id
+    );
+
+    return game ?? null;
+}
+
+export async function create(
+    { team1, team2, category }, userId
+) {
+    const [game] = await rows(
+        `INSERT INTO Game
+         (team1, team2, league_id, user_id)
+         VALUES (?, ?, 
+         (SELECT id FROM League WHERE name = ?), ?)
          RETURNING id, team1, team2, isOpen`,
-        team1.trim(), team2.trim(), category
+        team1.trim(), team2.trim(), category, userId
     );
 
     return { ...game, category };

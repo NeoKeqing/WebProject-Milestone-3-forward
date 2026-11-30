@@ -1,5 +1,7 @@
 DROP TABLE IF EXISTS Game;
 DROP TABLE IF EXISTS League;
+DROP TABLE IF EXISTS User;
+
 
 -- schema.sql defines the structure of the database, including the tables and their relationships. It also includes some initial data to populate the tables.--
 
@@ -8,14 +10,22 @@ CREATE TABLE League (
     name TEXT NOT NULL UNIQUE
 );
 
+CREATE TABLE User (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+);
+
 CREATE TABLE Game (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     team1 TEXT NOT NULL,
     team2 TEXT NOT NULL,
     isOpen INTEGER NOT NULL DEFAULT 1
-        CHECK (isOpen IN (0, 1)), -- 0 = closed, 1 = open --
+        CHECK (isOpen IN (0, 1)),
     league_id INTEGER NOT NULL,
-    FOREIGN KEY (league_id) REFERENCES League(id)
+    user_id INTEGER,
+    FOREIGN KEY (league_id) REFERENCES League(id),
+    FOREIGN KEY (user_id) REFERENCES User(id)
 );
 
 INSERT INTO League (name) VALUES
