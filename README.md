@@ -27,3 +27,16 @@ When implementing the JavaScript, we wanted our cards to have different things a
 
 ### Request-Response Analysis
 For the request-response cycle we used a simple GET https://localhost:5173/api/games after deleting our first entry. In our request-headers we can see a `Connection: keep-alive` to keep the connection open if we send multiple pieces of data. Our response is a 200 OK which means that the request has succeeded and we can see from our payload that we receive the correct data: a .json containing all of our original dictionary, minus a removed entry, in this case is entry id=1. If we had altered the data before deleting the entry(increasing/decreasing bet), that updated data would show in this payload, confirming that our data is up-to-date. Because this is the GET request, we don't see the state change directly, but looking at the before and after, we have removed entry id=1 from our dictionary containing all of our games, so the state of the whole site has changed.
+
+
+### Relational Data Model Rationale
+
+When inheriting this project, the original backend stored its game data in a JavaScript array. This means that any changes made to the data would be lost whenever the server restarted. To fix this, I implemented SQLite into the project with a complete overfaul of the controler(services/teamlist.js),routes(games.js), modifications to api.js since some functions were broken such as the create game and update game and redid return of Gamelist.jsx to incorperate design of how data is stored in the db. Team1 & Team 2 instead of hometeam and awayteam etc...
+
+In sql decided to separate the data into two tables, Game and League. Each game has its own primary key and a foreign key referencing the League table. This creates a one-to-many relationship where one league can contain multiple games.
+
+One reason for separating these tables was to maintain data consistency and reduce redundancy. If league names were stored directly in every game record, capitalization differences or typos could introduce inconsistencies. Additionally, changing a league's name would require updating multiple records rather than a single record in the League table.
+
+A trade-off with this approach is that retrieving game information requires more complex SQL queries using JOIN statements. However, I believe the improved referential integrity and potential for future expansion outweigh the additional complexity. For example, additional league information could be introduced without duplicating it across every game.
+
+The backend now performs CRUD operations through parameterized SQL queries using the rows() and run() functions. This provides persistent storage while maintaining the existing separation between the Express routes and service functions.

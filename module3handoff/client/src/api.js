@@ -16,6 +16,15 @@ async function request(path, options = {}) {
 
 export const listGames = () => request("/games");
 export const getGame = id => request(`/games/${id}`);
-export const createGame = game => request("/games", { method: "POST", body: JSON.stringify(games) });
-export const updateGame = (id, games) => request(`/games/${id}`, { method: "PUT", body: JSON.stringify(game) });
+export const createGame = game =>
+    request("/games", {
+        method: "POST",
+        body: JSON.stringify(game)
+    });
+
+export const updateGame = (id, game) =>
+    request(`/games/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(game)
+    });
 export const deleteGame = id => request(`/games/${id}`, { method: "DELETE" });

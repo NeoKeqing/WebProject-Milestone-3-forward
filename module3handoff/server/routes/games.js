@@ -12,37 +12,49 @@ const invalid = details => ({ error: { code: "VALIDATION_FAILED", message: "The 
 const toId = text => (/^[1-9][0-9]*$/.test(text) ? Number(text) : null);
 
 // GET /api/games: 200 and the list
-router.get("/", (req, res) => {
-  res.status(200).json(store.list());
+router.get("/", async (req, res) => {
+    res.status(200).json(await store.list());
 });
 
-// GET /api/games/:id: 200 and the game, or 404
-router.get("/:id", (req, res) => {
-  const game = store.get(toId(req.params.id));
-  if (!game) return res.status(404).json(notFound(req.params.id));
-  res.status(200).json(game);
+router.get("/:id", async (req, res) => {
+    const game = await store.get(toId(req.params.id));
+
+    if (!game)
+        return res.status(404).json(notFound(req.params.id));
+
+    res.status(200).json(game);
 });
 
-// POST /api/games: 201 and the created game, or 400
-router.post("/", (req, res) => {
-  const problems = store.validate(req.body);
-  if (problems.length > 0) return res.status(400).json(invalid(problems));
-  res.status(201).json(store.create(req.body));
+router.post("/", async (req, res) => {
+    const problems = store.validate(req.body);
+
+    if (problems.length > 0)
+        return res.status(400).json(invalid(problems));
+
+    res.status(201).json(await store.create(req.body));
 });
 
-// PUT /api/games/:id: 200 and the updated game, 400, or 404
-router.put("/:id", (req, res) => {
-  const problems = store.validate(req.body);
-  if (problems.length > 0) return res.status(400).json(invalid(problems));
-  const updated = store.update(toId(req.params.id), req.body);
-  if (!updated) return res.status(404).json(notFound(req.params.id));
-  res.status(200).json(updated);
+router.put("/:id", async (req, res) => {
+    const problems = store.validate(req.body);
+
+    if (problems.length > 0)
+        return res.status(400).json(invalid(problems));
+
+    const updated = await store.update(
+        toId(req.params.id), req.body
+    );
+
+    if (!updated)
+        return res.status(404).json(notFound(req.params.id));
+
+    res.status(200).json(updated);
 });
 
-// DELETE /api/games/:id: 204 with no body, or 404
-router.delete("/:id", (req, res) => {
-  if (!store.remove(toId(req.params.id))) return res.status(404).json(notFound(req.params.id));
-  res.status(204).end();
+router.delete("/:id", async (req, res) => {
+    if (!(await store.remove(toId(req.params.id))))
+        return res.status(404).json(notFound(req.params.id));
+
+    res.status(204).end();
 });
 
 export default router;

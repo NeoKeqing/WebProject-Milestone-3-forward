@@ -27,24 +27,6 @@ export default function GameList() {
     };
   }, []);
 
-  function changeBet(id, amount) {
-  setGames((prev) =>
-    prev.map((game) => {
-      if (game.id !== id) return game;
-
-      const newBet = game.bet + amount;
-
-      if (newBet <= 0) {
-        return { ...game, bet: 0, hasBet: false };
-      }
-      return {
-        ...game,
-        bet: newBet,
-        hasBet: true,
-        teamBet: game.teamBet ?? "team1", // default side if none was chosen yet
-      };
-    })
-  );
 }
 
   if (status === "loading") return <p role="status">Loading games…</p>;
@@ -52,25 +34,20 @@ export default function GameList() {
   if (games.length === 0) return <p>No games yet.</p>;
 
   return (
-    <section>
-      <h2>Featured Games</h2>
-      <ul>
-        {games.map((r) => (
-          <li key={r.id}>
-            <Link to={`/games/${r.id}`}>
-              {r.team1} vs {r.team2}
-            </Link>{" "}
-            · {r.category}
-            {r.hasBet ? (<p>Bet: ${r.bet} on {r.teamBet === "team1" ? r.team1 : r.team2}</p>) : (<p>No bet placed</p>)}
-          <button onClick={() => changeBet(r.id, 10)}>Increase bet</button>
+  <section>
+    <h2>Featured Games</h2>
 
-          {r.hasBet && r.bet >= 10 && (<button onClick={() => changeBet(r.id, -10)}>Decrease bet</button>)}
-	<br />
-<br />
-<br />
-	</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+    <ul>
+      {games.map((r) => (
+        <li key={r.id}>
+          <Link to={`/games/${r.id}`}>
+            {r.team1} vs {r.team2}
+          </Link>
+
+          <p>League: {r.category}</p>
+          <p>Status: {r.isOpen ? "Open" : "Closed"}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
