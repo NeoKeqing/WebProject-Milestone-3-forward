@@ -1,6 +1,9 @@
 import express from "express";
 import gamesRouter from "./routes/games.js";
 import authRouter from "./routes/auth.js";
+import predictionsRouter from "./routes/predictions.js";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
 
@@ -13,6 +16,7 @@ app.disable("x-powered-by");
 // Register routes
 app.use("/auth", authRouter);
 app.use("/api/games", gamesRouter);
+app.use("/api/predictions", predictionsRouter);
 
 // Handle nonexistent API endpoints
 app.use("/api", (req, res) => {
@@ -22,6 +26,16 @@ app.use("/api", (req, res) => {
       message: "No such endpoint"
     }
   });
+});
+
+const clientDist = fileURLToPath(
+  new URL("../client/dist/", import.meta.url)
+);
+
+app.use(express.static(clientDist));
+
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
 });
 
 // OWASP: A05 Security Misconfiguration

@@ -9,6 +9,7 @@ export default function GameList() {
 
   useEffect(() => {
     let ignore = false;
+
     listGames()
       .then((data) => {
         if (!ignore) {
@@ -22,32 +23,35 @@ export default function GameList() {
           setStatus("error");
         }
       });
+
     return () => {
       ignore = true;
     };
   }, []);
 
-}
+  if (status === "loading")
+    return <p role="status">Loading games…</p>;
 
-  if (status === "loading") return <p role="status">Loading games…</p>;
-  if (status === "error") return <p role="alert">Could not load games. {error}</p>;
-  if (games.length === 0) return <p>No games yet.</p>;
+  if (status === "error")
+    return <p role="alert">Could not load games. {error}</p>;
+
+  if (games.length === 0)
+    return <p>No games yet.</p>;
 
   return (
-  <section>
-    <h2>Featured Games</h2>
+    <section>
+      <h2>Featured Games</h2>
 
-    <ul>
-      {games.map((r) => (
-        <li key={r.id}>
-          <Link to={`/games/${r.id}`}>
-            {r.team1} vs {r.team2}
-          </Link>
-
-          <p>League: {r.category}</p>
-          <p>Status: {r.isOpen ? "Open" : "Closed"}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+      <ul>
+        {games.map((game) => (
+          <li key={game.id}>
+            <Link to={`/games/${game.id}`}>
+              {game.team1} vs {game.team2}
+            </Link>
+            <p>League: {game.category}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

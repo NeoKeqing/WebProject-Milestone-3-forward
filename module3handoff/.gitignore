@@ -31,3 +31,8 @@ dist-ssr
 *.db-shm
 .env
 node_modules/
+
+# Automated test output
+test-results/
+playwright-report/
+playwright/.cache/

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 // It uses the DatabaseSync class from the node:sqlite module to create a synchronous database connection.
 
 export const db = new DatabaseSync(
+  process.env.DB_PATH ||
   fileURLToPath(new URL("./dev.db", import.meta.url))
 );
 
