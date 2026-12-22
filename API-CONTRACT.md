@@ -17,13 +17,11 @@ A validation error also lists what failed:
 
 | Field | Type | Rules |
 |---|---|---|
-| `id` | integer | assigned by the server |
-| `category` | string | required, not blank(eg. `NFL`) |
-| `awayTeam` | string | required, not blank |
-| `homeTeam` | string | required, not blank (eg "Buffalo Bills") |
-| `awayScore` | integer | required, greater than or equal to 0 |
-| `homeScore` | integer | required, greater than or equal to 0 |
-| `status` | string | one of `scheduled` , `in_progress` , `final`|
+| `id` | integer | 	Automatically assigned by SQLite |
+| `team1` | string | required, not blank(eg. `NFL`) |
+| `team2` | string | required, not blank |
+| `category` | String | NFL, NBA or NHL |
+| `isOpen` | Integer | 0 or 1; defaults to 1|
 
 ## Endpoints
 

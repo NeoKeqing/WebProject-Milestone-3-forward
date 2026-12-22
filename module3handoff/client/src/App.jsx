@@ -1,55 +1,69 @@
-import { Link, Route, Routes } from "react-router";
+import { useState } from "react";
+import {
+  Link,
+  Route,
+  Routes,
+  useNavigate
+} from "react-router";
+
 import GameList from "./pages/GameList.jsx";
 import GameDetail from "./pages/GameDetail.jsx";
+import Auth from "./pages/Auth.jsx";
 
 export default function App() {
+  const [token, setToken] = useState(null);
+  const navigate = useNavigate();
+
+  function handleLogin(newToken) {
+    setToken(newToken);
+    navigate("/");
+  }
+
+  function handleLogout() {
+    setToken(null);
+    navigate("/");
+  }
+
   return (
     <>
       <header>
-	<p className="brand">
-    	{" "}
-    	<img src="../images/logo.png" alt="PlayFair logo" />
-  	</p>
-  	<nav className="nav">
-    	<ul>
-      	<li>
-        <a href="#myBets" title="View your bets">
-          My Bets
-        </a>
-      	</li>
-      	<li>
-        <a href="live_sports.html" title="View live sports">
-          Live Sports
-        </a>
-      	</li>
-      	<li>
-        <a href="#rewards" title="View your available rewards">
-          Rewards
-        </a>
-      	</li>
-      	<li>
-        <a href="#about" title="View our about section">
-          About Us
-        </a>
-      	</li>
-    	</ul>
-  	</nav>
-        <h1><Link to="/">Games List</Link></h1>
+        <h1>PlayFair</h1>
+        <p>Sports Fan Predictions</p>
+
+        <nav>
+          <Link to="/">Games</Link>
+
+          {" | "}
+
+          {token ? (
+            <button onClick={handleLogout}>
+              Log Out
+            </button>
+          ) : (
+            <Link to="/login">Log In</Link>
+          )}
+        </nav>
       </header>
+
       <main>
         <Routes>
           <Route path="/" element={<GameList />} />
-          <Route path="/games/:id" element={<GameDetail />} />
+
+          <Route
+            path="/games/:id"
+            element={<GameDetail token={token} />}
+          />
+
+          <Route
+            path="/login"
+            element={<Auth onLogin={handleLogin} />}
+          />
         </Routes>
       </main>
-	<footer className="footer">
-  {" "}
-  {/* This needs to be at the bottom of the page */}
-  PlayFair© Contact Us: Email that we never check; social media we don't reply
-  to
-  <br />
-  Our Partners:
-</footer>
+
+      <footer>
+        PlayFair — Sports Fan Community
+      </footer>
     </>
   );
 }
