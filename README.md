@@ -1,3 +1,98 @@
+# PlayFair – Sports Fan Predictions
+
+## Overview
+
+PlayFair is a full-stack sports fan community that allows users to browse matchups, create accounts, and save predictions about how games might turn out. The inherited project was adapted into a non-wagering application focused on fan participation.
+
+Live application: https://playfair-capstone.onrender.com
+
+## System Architecture
+
+The application uses a three-tier architecture:
+
+- **Frontend:** React and Vite handle the user interface, routing, authentication forms, and prediction interactions.
+- **Backend:** Express provides REST API endpoints, authentication, authorization, and input validation.
+- **Database:** SQLite stores users, leagues, games, and predictions through parameterized SQL queries.
+
+For deployment, Express serves the compiled React frontend, allowing both the frontend and backend to operate as a single web service.
+
+## Technology Decisions
+
+React was retained because the inherited project already used component-based development. An alternative would have been vanilla JavaScript, but React made managing authentication and interactive interface states easier.
+
+Express was retained because its routing and middleware structure separated HTTP handling from business logic.
+
+SQLite was chosen over PostgreSQL because the application has a relatively small dataset and does not require a separate database server. PostgreSQL would provide better scalability for larger production workloads but would introduce additional configuration and hosting requirements.
+
+## Data Model
+
+The database consists of four tables: User, League, Game, and Prediction.
+
+League and Game have a one-to-many relationship. Predictions reference both users and games through foreign keys. A unique constraint on user_id and game_id prevents duplicate predictions from the same user for a particular game.
+
+This relational structure improves consistency and reduces duplicated information, although retrieving related data sometimes requires additional SQL queries.
+
+## Security
+
+Passwords are hashed using bcrypt before being stored. JWT authentication protects restricted endpoints, with tokens expiring after one hour.
+
+Ownership checks prevent users from modifying resources belonging to other users. Parameterized SQL queries protect against SQL injection, while generic error responses reduce unnecessary disclosure of internal server information.
+
+The JWT signing secret is stored outside version control.
+
+## Testing Strategy
+
+The application uses three complementary testing approaches:
+
+- Vitest: Three unit tests verify game validation.
+- Supertest: Three integration tests verify API responses, authentication, and saving predictions.
+- Playwright: One end-to-end test verifies registration, login, saving a prediction, and retrieving it through the interface.
+
+All seven tests passed locally. Automated tests use isolated in-memory SQLite databases to avoid modifying development data.
+
+A GitHub Actions workflow was configured to build the application and execute the tests on every push.
+
+## Local Setup
+
+1. Install the frontend and backend dependencies using npm install in their respective directories.
+2. Create server/.env containing a securely generated JWT_SECRET.
+3. Run npm run db:init from the server directory.
+4. Run npm start from the server directory.
+5. Run npm run dev from the client directory.
+
+## Deployment
+
+The application is hosted on Render as a single Node.js web service.
+
+Root directory: module3handoff
+
+Build command:
+cd client && npm install && npm run build && cd ../server && npm install
+
+Start command:
+cd server && npm run db:init && node index.js
+
+The Node.js version is 26.13.0. The JWT secret is configured using the hosting platform's environment variables.
+
+## Known Limitations
+
+- The free hosting instance can experience cold starts and lose SQLite data when restarted.
+- Game records are seeded examples rather than a live sports feed.
+- Authentication tokens are stored in React memory, so refreshing requires logging in again.
+- Dependency audit warnings require further investigation before production use.
+- Additional automated tests and production security improvements would be beneficial.
+
+## Lessons Learned
+
+One significant challenge was that the Playwright test failed because Express was serving an outdated frontend build. By examining the test's page snapshot, I identified that the previous game detail component was still being served. Rebuilding React resolved the issue.
+
+Deployment also exposed a difference between the local and cloud environments. The local server expected a .env file, while the hosting platform supplied environment variables directly. Adjusting the startup command resolved the deployment failure.
+
+These experiences taught me the importance of testing the production build, separating environment configuration from source code, and examining error logs rather than making changes based on assumptions.
+
+
+--12/21/26 update
+
 #PlayFair Sports Bet Website
 **Authors:** Daniel Beauchemin, Zachary Roy
 
